@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 object AuthorInfo {
     const val AUTHOR_NAME = "LêMinhTFT"
     const val RIOT_ID = "Ayminh #yasuo"
-    const val APP_VERSION = "v1.0 • Patch 19.1c"
+    const val APP_VERSION = "v1.1.0 • Patch 19.1c"
     const val INTRO_TEXT = "Công cụ hỗ trợ người chơi Đấu Trường Chân Lý: cập nhật xu hướng Meta, giả lập bàn cờ lục giác, phân tích lõi công nghệ và tra cứu trang bị nhanh trong trận."
     const val DISCLAIMER = "Sản phẩm nhằm mục đích giải trí, không có giá trị thương mại !"
     const val FACEBOOK_URL = "https://www.facebook.com/minh99812002/"

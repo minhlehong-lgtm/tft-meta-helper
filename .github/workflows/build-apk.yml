@@ -56,4 +56,5 @@ jobs:
         with:
           name: "TFT Meta Helper ${{ github.ref_name }}"
           generate_release_notes: true
+          make_latest: true
           files: "TFT-Meta-Helper-${{ github.ref_name }}.apk"
