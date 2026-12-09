@@ -59,11 +59,11 @@
 
 ## Installation (Android)
 
-1. Open the **[Actions](../../actions)** tab on GitHub.
-2. Select the latest successful **Build Android APK** workflow run.
-3. Scroll down to **Artifacts** and download **`TFT-Meta-Helper-debug-apk`**.
-4. Extract the `.zip` archive to get `app-debug.apk`.
-5. Transfer `app-debug.apk` to your Android device and open it to install *(allow installation from unknown sources if prompted)*.
+1. Open the **[Releases](../../releases/latest)** page on GitHub.
+2. Download the **`TFT-Meta-Helper-v1.0.0.apk`** file directly under **Assets**.
+3. Open the downloaded `.apk` on your Android device to install *(enable "Install unknown apps" if prompted)*.
+
+*(Alternatively, development builds are available under the **[Actions](../../actions)** tab.)*
 
 ---
 
