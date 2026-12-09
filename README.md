@@ -1,72 +1,72 @@
 # TFT Meta Helper
 
-> **Ứng dụng hỗ trợ Đấu Trường Chân Lý (Teamfight Tactics) trên Android** — Tra cứu xu hướng Meta, xây dựng bàn cờ lục giác, phân tích chọn lõi công nghệ và bảng ghép trang bị nhanh dành riêng cho **Mùa 19: Nhạc Hội Muôn Màu (Patch 19.1c)**.
+> **An Android companion app for Teamfight Tactics (TFT)** — Real-time meta tier list, interactive hex team builder, augment advisor, and quick reference tools tailored for **Set 19: Prismatic Tour (Patch 19.1c)**.
 
 ---
 
-## Tác giả & Liên hệ
+## Author & Contact
 
-- **Tác giả:** LêMinhTFT
+- **Author:** LêMinhTFT
 - **Riot ID:** `Ayminh #yasuo`
 - **Facebook:** [minh99812002](https://www.facebook.com/minh99812002/)
-- **Góp ý & Báo lỗi:** `minhdz9981@gmail.com`
+- **Feedback & Bug Reports:** `minhdz9981@gmail.com`
 
-> *Sản phẩm nhằm mục đích giải trí, phi lợi nhuận và không có giá trị thương mại.*
-
----
-
-## Tính năng chính
-
-1. **Xu hướng Meta (Tier List):**
-   - Tổng hợp **42 đội hình Meta Mùa 19** theo bậc (`S`, `A`, `B`), kèm các chỉ số thực chiến: *Vị trí trung bình, Tỉ lệ chọn, Tỉ lệ thắng, Top 4, Tổng số trận*.
-   - Xem chi tiết từng bài với **4 mục trực quan**: *Tổng quát (bàn cờ xếp vị trí, biến thể đội hình, tạo tác)*, *Lộ trình xây dựng & tướng giữ đồ*, *Độ ưu tiên trang bị*, và *Mẹo xoay bài (Flex) & Khắc chế*.
-   - Nút **Làm mới** ngay trong app để tải dữ liệu Meta mới nhất.
-2. **Xây dựng đội hình (Team Builder):**
-   - Bàn cờ lục giác `4×7` chuẩn TFT, hỗ trợ **nhấn giữ kéo-thả** để di chuyển/hoán đổi vị trí tướng.
-   - **Kho trang bị kéo-thả trực tiếp** lên đầu tướng (tối đa 3 món/tướng), hỗ trợ **Ấn Tộc/Hệ** và chỉnh cấp sao (`1★ / 2★ / 3★`).
-   - Tự động tính mốc kích hoạt Tộc/Hệ, gợi ý tướng bổ sung kích hệ, lưu bài tủ lâu dài trên máy và **chia sẻ/nhập mã đội hình**.
-3. **Chọn Lõi Công Nghệ:**
-   - **So sánh 3 lõi:** Chọn tối đa 3 lõi xuất hiện trong ván theo vòng (`2-1`, `3-2`, `4-2`) để xếp hạng gợi ý theo khung bài đang xây dựng và xem chiến thuật *Nên lấy / Nên đổi*.
-   - **Danh sách Lõi:** Lọc nhanh theo bậc (**Bạc**, **Vàng**, **Kim Cương**) và tìm kiếm theo hiệu ứng.
-4. **Tra cứu nhanh (Trang bị • Tướng & Hệ • Roll & Bể):**
-   - **Trang bị:** Lưới icon toàn bộ trang bị Mùa 19, lọc theo 9 mảnh cơ bản; chạm vào từng món để xem chỉ số, công thức 2 mảnh ghép và mô tả chi tiết.
-   - **Tướng & Hệ:** Đầy đủ **94 tướng** (bao gồm 4 tướng 7 vàng và **32 tướng Mở Khóa**), lọc theo giá vàng (`1–7`), lọc theo **Tộc/Hệ**, lọc riêng **Mở khóa**, bật/tắt mô tả kỹ năng & năng lượng.
-   - **Roll & Bể:** Thanh trượt mô phỏng tỉ lệ Roll tướng từ cấp `3–10` và số bản sao tối đa trong bể tướng.
+> *Built strictly for entertainment and community purposes — non-commercial project.*
 
 ---
 
-## Điểm mạnh
+## Key Features
 
-- **Gọn nhẹ & Mở nhanh trong trận:** Tối ưu cho màn hình dọc điện thoại, cache offline bằng `DataStore` nên mở lên dùng tức thì kể cả khi mạng yếu.
-- **Tối ưu hiệu năng cao:** Giao diện Dark Mode dịu mắt, tối ưu tải & cuộn ảnh mượt mà cho các dòng máy Android màn hình 120Hz (OPPO ColorOS, Xiaomi HyperOS...).
-- **Thao tác trực quan:** Kéo-thả trực tiếp trang bị và vị trí tướng trên bàn cờ lục giác, nạp thẳng bài Meta sang Builder chỉ với 1 chạm.
-- **Cập nhật tự động:** Dữ liệu Meta và mùa giải được đồng bộ định kỳ từ GitHub mà không cần cài lại file APK.
-
-## Hạn chế hiện tại
-
-- **Chưa hỗ trợ Overlay nổi trên game:** Ứng dụng chạy độc lập (cần chuyển qua lại giữa game TFT và app hoặc dùng chế độ chia đôi màn hình / cửa sổ nổi của điện thoại).
-- **Dữ liệu thống kê Meta theo chu kỳ:** Chỉ số đội hình cập nhật theo chu kỳ đồng bộ trên GitHub chứ chưa kết nối trực tiếp lịch sử đấu cá nhân qua Riot Account API.
-- **Phạm vi dữ liệu:** Hiện đang tối ưu cho **Mùa 19 (Patch 19.1c)**; một vài tướng ít xuất hiện có thể chưa đầy đủ toàn bộ biến thể nâng cao.
-
-## Lộ trình cập nhật sắp tới
-
-- [ ] **Xuất ảnh đội hình (Share Image):** Chụp nhanh bàn cờ lục giác thành ảnh đẹp để chia sẻ lên Facebook/Zalo.
-- [ ] **Chế độ Cửa sổ nổi (Floating Overlay):** Hỗ trợ tra cứu nhanh ngay khi đang ở trong màn hình trận đấu TFT.
-- [ ] **Tự động cập nhật Patch mới:** Nâng cấp đồng bộ đầy đủ dữ liệu trang bị tạo tác (Artifacts), trang bị Ánh Sáng và tự động thích ứng khi Riot ra mắt Mùa 20.
-- [ ] **Gợi ý ghép đồ từ mảnh đang có:** Nhập các mảnh đồ nhặt được ở vòng đánh quái để app đề xuất luôn các bài Meta phù hợp nhất.
+1. **Meta Trends (Tier List):**
+   - Covers **42 Set 19 meta compositions** ranked by tier (`S`, `A`, `B`) with practical stats: *Average Placement, Pick Rate, Win Rate, Top 4 Rate, and Total Games*.
+   - In-depth composition guide organized into **4 views**: *Overview (hex positioning, late-game variants, core items)*, *Leveling Roadmap & Item Holders*, *Item Priority*, and *Flex Tips & Counters*.
+   - Built-in **Refresh** button to pull the latest meta updates directly inside the app.
+2. **Interactive Team Builder:**
+   - Authentic `4×7` TFT hexagonal board supporting **long-press drag-and-drop** unit repositioning.
+   - **Drag-and-drop Item Tray** directly onto champions on the board (up to 3 items per unit), including **Trait Emblems** and star-level toggles (`1★ / 2★ / 3★`).
+   - Automatic trait breakpoint calculation, smart champion suggestions to complete synergies, persistent local comp saving, and **team code import/export**.
+3. **Augment Advisor:**
+   - **3-Augment Comparison:** Pick up to 3 in-game augments by stage (`2-1`, `3-2`, `4-2`) to get synergy-aware rankings and tactical *When to Pick / When to Reroll* advice.
+   - **Augment Directory:** Filter by tier (**Silver**, **Gold**, **Prismatic**) and search by effect.
+4. **Quick Reference (Items • Champions & Traits • Roll Odds):**
+   - **Items:** Full Set 19 item grid with component filtering; tap any item to inspect stats, 2-component recipe, and detailed effects.
+   - **Champions & Traits:** Complete roster of **94 champions** (including 7-cost units and **32 Unlockable Champions**), filterable by cost (`1–7`), **Trait**, and **Unlockable** status, with toggleable ability descriptions & mana costs.
+   - **Roll Odds & Pool Size:** Interactive level `3–10` shop odds slider and champion bag size reference.
 
 ---
 
-## Hướng dẫn cài đặt lên điện thoại Android
+## Strengths
 
-1. Mở mục **[Actions](../../actions)** của dự án trên GitHub.
-2. Chọn lần chạy **Build Android APK** mới nhất có dấu tích xanh.
-3. Cuộn xuống mục **Artifacts** ở cuối trang và tải về **`TFT-Meta-Helper-debug-apk`**.
-4. Giải nén file `.zip` vừa tải để lấy file `app-debug.apk`.
-5. Chép `app-debug.apk` sang điện thoại Android và mở để cài đặt *(bật tùy chọn cho phép cài ứng dụng từ nguồn không xác định nếu Android yêu cầu)*.
+- **Lightweight & Fast In-Game Lookup:** Designed for one-handed portrait usage with offline `DataStore` caching for instant startup even on unstable connections.
+- **120Hz UI Performance:** Dark Hextech/OP.GG-inspired theme with optimized image loading and smooth scrolling on modern Android flagships (OPPO ColorOS, Xiaomi HyperOS, etc.).
+- **Intuitive Controls:** Direct drag-and-drop item equipping and 1-tap transition from Meta comps to Team Builder.
+- **Zero-Rebuild Data Updates:** Meta compositions and patch data sync automatically via GitHub without requiring APK reinstalls.
+
+## Current Limitations
+
+- **No Floating Overlay Mode Yet:** Runs as a standalone app (use Android split-screen or floating window mode while in-game).
+- **Periodic Meta Sync:** Meta statistics refresh on scheduled sync cycles rather than live personal Riot Match History API integration.
+- **Set Scope:** Currently tuned for **Set 19 (Patch 19.1c)**; niche late-game variations for low-pickrate comps may have minimal notes.
+
+## Roadmap
+
+- [ ] **Shareable Board Snapshots:** Export hex board setups as clean images for quick sharing.
+- [ ] **Floating Window Overlay:** In-game quick-lookup overlay support.
+- [ ] **Automated Set Transitions:** Expand sync pipeline for Artifacts, Radiant items, and seamless future set rollouts.
+- [ ] **Component-Based Comp Recommender:** Suggest top-performing meta comps from your current bench item components.
 
 ---
 
-## Bản quyền
+## Installation (Android)
 
-Copyright © 2026 **LêMinhTFT**. Phát hành theo giấy phép [MIT License](LICENSE) cho mục đích cộng đồng và phi thương mại.
+1. Open the **[Actions](../../actions)** tab on GitHub.
+2. Select the latest successful **Build Android APK** workflow run.
+3. Scroll down to **Artifacts** and download **`TFT-Meta-Helper-debug-apk`**.
+4. Extract the `.zip` archive to get `app-debug.apk`.
+5. Transfer `app-debug.apk` to your Android device and open it to install *(allow installation from unknown sources if prompted)*.
+
+---
+
+## License
+
+Copyright © 2026 **LêMinhTFT**. Released under the [MIT License](LICENSE) for non-commercial community use.
