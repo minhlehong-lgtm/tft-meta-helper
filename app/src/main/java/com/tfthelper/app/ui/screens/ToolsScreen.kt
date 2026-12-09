@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -58,12 +59,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.tfthelper.app.model.Champion
 import com.tfthelper.app.model.MetaComp
 import com.tfthelper.app.model.TftItem
@@ -133,7 +136,6 @@ fun ToolsScreen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ItemsGridSubTab(
     state: TftUiState,
@@ -142,19 +144,26 @@ private fun ItemsGridSubTab(
     onToggleComponent: (String) -> Unit,
     onClearComponents: () -> Unit
 ) {
+    val context = LocalContext.current
     val components = state.database.baseComponents.ifEmpty {
         listOf("Kiếm B.F.", "Cung Gỗ", "Gậy Quá Khổ", "Nước Mắt Nữ Thần", "Giáp Lưới", "Áo Choàng Bạc", "Đai Khổng Lồ", "Găng Đấu Tập", "Xẻng Vàng")
     }
-    var selectedItem by remember(filteredItems) {
-        mutableStateOf(filteredItems.firstOrNull { it.components.isNotEmpty() } ?: filteredItems.firstOrNull())
+    var categoryFilter by remember { mutableStateOf("ALL") }
+    val categoryItems = remember(filteredItems, categoryFilter) {
+        if (categoryFilter == "ALL") filteredItems
+        else filteredItems.filter { it.category == categoryFilter }
     }
-    val itemByName = state.database.items.associateBy { it.name }
+    var selectedItem by remember(categoryItems) {
+        mutableStateOf(categoryItems.firstOrNull { it.components.isNotEmpty() } ?: categoryItems.firstOrNull())
+    }
+    val itemByName = remember(state.database.items) { state.database.items.associateBy { it.name } }
+    val itemRows = remember(categoryItems) { categoryItems.chunked(6) }
 
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
-        item {
+        item(key = "item_search") {
             OutlinedTextField(
                 value = state.itemSearchQuery,
                 onValueChange = onSearchChanged,
@@ -166,8 +175,29 @@ private fun ItemsGridSubTab(
             )
         }
 
+        // Lọc theo danh mục: Tất cả | Đồ ghép | Ánh Sáng | Tạo Tác | Ấn | Đồ Tộc/Hệ
+        item(key = "item_categories") {
+            val cats = listOf(
+                "ALL" to "Tất cả",
+                "CORE" to "Đồ ghép",
+                "RADIANT" to "Ánh Sáng",
+                "ARTIFACT" to "Tạo Tác",
+                "EMBLEM" to "Ấn Tộc/Hệ",
+                "TRAIT_SPECIAL" to "Đồ Tộc/Hệ"
+            )
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(cats, key = { it.first }) { (key, label) ->
+                    FilterChip(
+                        selected = categoryFilter == key,
+                        onClick = { categoryFilter = key },
+                        label = { Text(label) }
+                    )
+                }
+            }
+        }
+
         // Khay lọc mảnh cơ bản
-        item {
+        item(key = "item_components") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -181,7 +211,7 @@ private fun ItemsGridSubTab(
                 }
             }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(components) { comp ->
+                items(components, key = { it }) { comp ->
                     FilterChip(
                         selected = state.selectedComponentFilters.contains(comp),
                         onClick = { onToggleComponent(comp) },
@@ -191,9 +221,9 @@ private fun ItemsGridSubTab(
             }
         }
 
-        // Thẻ thông tin nổi của trang bị đang chọn (giống tooltip/card trong ảnh OP.GG/MetaTFT)
+        // Thẻ thông tin nổi của trang bị đang chọn
         selectedItem?.let { item ->
-            item {
+            item(key = "selected_item_detail") {
                 Surface(
                     color = Color(0xFF1F222C),
                     border = BorderStroke(1.5.dp, TftGold),
@@ -285,23 +315,29 @@ private fun ItemsGridSubTab(
             }
         }
 
-        // Lưới icon trang bị xếp ô hàng ngang
-        item {
+        item(key = "items_grid_header") {
             Text(
-                text = "Bảng trang bị (${filteredItems.size} món — chạm để xem chi tiết)",
+                text = "Bảng trang bị (${categoryItems.size} món — chạm để xem chi tiết)",
                 style = MaterialTheme.typography.labelMedium,
                 color = TftTextSecondary
             )
-            Spacer(modifier = Modifier.height(6.dp))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+        }
+
+        // Lưới icon trang bị 6 cột trong LazyColumn (recycle mượt 120Hz)
+        itemsIndexed(
+            items = itemRows,
+            key = { rIdx, row -> "ti_${rIdx}_${row.first().id}" }
+        ) { _, row ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                filteredItems.forEach { item ->
+                row.forEach { item ->
                     val isSelected = selectedItem?.id == item.id
                     Box(
                         modifier = Modifier
-                            .size(50.dp)
+                            .weight(1f)
+                            .aspectRatio(1f)
                             .clip(RoundedCornerShape(8.dp))
                             .background(TftSurface)
                             .border(
@@ -314,7 +350,12 @@ private fun ItemsGridSubTab(
                     ) {
                         if (item.iconUrl.isNotBlank()) {
                             AsyncImage(
-                                model = item.iconUrl,
+                                model = remember(item.iconUrl) {
+                                    ImageRequest.Builder(context)
+                                        .data(item.iconUrl)
+                                        .size(128)
+                                        .build()
+                                },
                                 contentDescription = item.name,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
@@ -328,6 +369,9 @@ private fun ItemsGridSubTab(
                             )
                         }
                     }
+                }
+                repeat(6 - row.size) {
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -560,7 +604,7 @@ private fun ChampionDetailCard(
                     .height(118.dp)
             ) {
                 AsyncImage(
-                    model = champion.iconUrl,
+                    model = champion.splashUrl.ifBlank { champion.iconUrl },
                     contentDescription = champion.name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()

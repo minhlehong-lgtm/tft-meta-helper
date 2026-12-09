@@ -7,8 +7,12 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -35,7 +39,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.imageLoader
+import coil.request.ImageRequest
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -85,6 +92,7 @@ fun TftHelperApp(viewModel: TftViewModel = viewModel()) {
     val suggestedChampions by viewModel.suggestedChampions.collectAsState()
     val estimatedPower by viewModel.estimatedPower.collectAsState()
 
+    val context = LocalContext.current
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -94,6 +102,21 @@ fun TftHelperApp(viewModel: TftViewModel = viewModel()) {
     LaunchedEffect(Unit) {
         delay(1400)
         showSplash = false
+    }
+
+    // Preload ảnh Tile nhỏ (128x128) của 94 tướng vào disk/memory cache khi app mở
+    LaunchedEffect(state.database.champions.size) {
+        val loader = context.imageLoader
+        state.database.champions.forEach { champ ->
+            if (champ.iconUrl.isNotBlank()) {
+                loader.enqueue(
+                    ImageRequest.Builder(context)
+                        .data(champ.iconUrl)
+                        .size(128)
+                        .build()
+                )
+            }
+        }
     }
 
     LaunchedEffect(state.statusBanner) {
@@ -151,7 +174,33 @@ fun TftHelperApp(viewModel: TftViewModel = viewModel()) {
             NavHost(
                 navController = navController,
                 startDestination = TftTab.META.route,
-                modifier = Modifier.padding(innerPadding)
+                modifier = Modifier.padding(innerPadding),
+                enterTransition = {
+                    val fromIdx = TftTab.entries.indexOfFirst { it.route == initialState.destination.route }
+                    val toIdx = TftTab.entries.indexOfFirst { it.route == targetState.destination.route }
+                    val forward = toIdx >= fromIdx
+                    fadeIn(tween(220, easing = FastOutSlowInEasing)) +
+                        slideInHorizontally(tween(240, easing = FastOutSlowInEasing)) {
+                            if (forward) it / 6 else -it / 6
+                        }
+                },
+                exitTransition = {
+                    val fromIdx = TftTab.entries.indexOfFirst { it.route == initialState.destination.route }
+                    val toIdx = TftTab.entries.indexOfFirst { it.route == targetState.destination.route }
+                    val forward = toIdx >= fromIdx
+                    fadeOut(tween(180)) +
+                        slideOutHorizontally(tween(220, easing = FastOutSlowInEasing)) {
+                            if (forward) -it / 6 else it / 6
+                        }
+                },
+                popEnterTransition = {
+                    fadeIn(tween(220, easing = FastOutSlowInEasing)) +
+                        slideInHorizontally(tween(240, easing = FastOutSlowInEasing)) { -it / 6 }
+                },
+                popExitTransition = {
+                    fadeOut(tween(180)) +
+                        slideOutHorizontally(tween(220, easing = FastOutSlowInEasing)) { it / 6 }
+                }
             ) {
                 composable(TftTab.META.route) {
                     MetaScreen(
@@ -183,6 +232,7 @@ fun TftHelperApp(viewModel: TftViewModel = viewModel()) {
                         estimatedPower = estimatedPower,
                         onSelectCell = viewModel::selectBoardCell,
                         onPlaceChampion = viewModel::placeChampionAtSelectedCell,
+                        onPlaceChampionAtCell = viewModel::placeChampionAtCell,
                         onMoveOrSwap = viewModel::moveOrSwapUnit,
                         onSetStarLevel = viewModel::setUnitStarLevel,
                         onRemoveUnit = viewModel::removeUnitAt,

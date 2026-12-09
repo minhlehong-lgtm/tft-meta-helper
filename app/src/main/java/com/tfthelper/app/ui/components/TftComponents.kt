@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
@@ -54,6 +55,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,6 +84,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.tfthelper.app.R
 import com.tfthelper.app.model.AuthorInfo
 import com.tfthelper.app.model.BoardCell
@@ -101,6 +104,20 @@ import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
+val HexagonShape = GenericShape { size, _ ->
+    val cx = size.width / 2f
+    val cy = size.height / 2f
+    val rx = size.width / 2f
+    val ry = size.height / 2f
+    for (i in 0 until 6) {
+        val angle = Math.toRadians((60 * i - 30).toDouble())
+        val px = cx + (rx * cos(angle)).toFloat()
+        val py = cy + (ry * sin(angle)).toFloat()
+        if (i == 0) moveTo(px, py) else lineTo(px, py)
+    }
+    close()
+}
+
 @Composable
 fun ChampionAvatar(
     champion: Champion,
@@ -108,6 +125,7 @@ fun ChampionAvatar(
     starLevel: Int = 0
 ) {
     val borderColor = costColor(champion.cost)
+    val context = LocalContext.current
     Box(contentAlignment = Alignment.BottomCenter) {
         Surface(
             modifier = Modifier.size(size),
@@ -117,7 +135,12 @@ fun ChampionAvatar(
         ) {
             if (champion.iconUrl.isNotBlank()) {
                 AsyncImage(
-                    model = champion.iconUrl,
+                    model = remember(champion.iconUrl) {
+                        ImageRequest.Builder(context)
+                            .data(champion.iconUrl)
+                            .size(128)
+                            .build()
+                    },
                     contentDescription = champion.name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -165,6 +188,8 @@ fun HexBoardGrid(
     onMoveOrSwap: (BoardCell, BoardCell) -> Unit = { _, _ -> }
 ) {
     val density = LocalDensity.current
+    val context = LocalContext.current
+    val currentUnits by rememberUpdatedState(units)
     var draggingFrom by remember { mutableStateOf<BoardCell?>(null) }
     var dragOffset by remember { mutableStateOf(Offset.Zero) }
     var hoverCell by remember { mutableStateOf<BoardCell?>(null) }
@@ -172,14 +197,14 @@ fun HexBoardGrid(
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
-            .background(TftSurface, RoundedCornerShape(14.dp))
-            .padding(horizontal = 8.dp, vertical = 10.dp)
+            .background(TftSurface, RoundedCornerShape(12.dp))
+            .padding(horizontal = 3.dp, vertical = 8.dp)
     ) {
         val totalWidthPx = with(density) { maxWidth.toPx() }
-        // 7.5 cột để chừa nửa ô lệch hàng lẻ kiểu bàn cờ TFT
-        val hexWidthPx = totalWidthPx / 7.55f
-        val hexHeightPx = hexWidthPx * 1.12f
-        val rowStepPx = hexHeightPx * 0.78f
+        // 7.52 cột để ô lục giác to rõ tối đa trên màn hình dọc
+        val hexWidthPx = totalWidthPx / 7.52f
+        val hexHeightPx = hexWidthPx * 1.16f
+        val rowStepPx = hexHeightPx * 0.77f
         val totalHeightDp = with(density) { (rowStepPx * 3 + hexHeightPx).toDp() }
         val hexWidthDp = with(density) { hexWidthPx.toDp() }
         val hexHeightDp = with(density) { hexHeightPx.toDp() }
@@ -199,7 +224,7 @@ fun HexBoardGrid(
                     val cell = BoardCell(r, c)
                     val center = cellCenterPx(cell)
                     val dist = hypot(point.x - center.x, point.y - center.y)
-                    if (dist < bestDist && dist < hexWidthPx * 0.7f) {
+                    if (dist < bestDist && dist < hexWidthPx * 0.72f) {
                         bestDist = dist
                         best = cell
                     }
@@ -229,10 +254,10 @@ fun HexBoardGrid(
                         isHovered -> TftTeal
                         isSelected -> TftGold
                         unit != null -> costColor(unit.champion.cost)
-                        else -> Color(0xFF2B3648)
+                        else -> Color(0xFF2D3648)
                     }
                     val fillColor = when {
-                        isHovered -> TftTeal.copy(alpha = 0.25f)
+                        isHovered -> TftTeal.copy(alpha = 0.28f)
                         unit != null && !isDraggingSource -> costColor(unit.champion.cost).copy(alpha = 0.25f)
                         else -> TftSurfaceAlt
                     }
@@ -242,7 +267,7 @@ fun HexBoardGrid(
                             .offset { IntOffset(xPx, yPx) }
                             .width(hexWidthDp)
                             .height(hexHeightDp)
-                            .padding(2.dp)
+                            .padding(1.5.dp)
                             .onGloballyPositioned { coords ->
                                 onCellBoundsChanged(cell, coords.boundsInWindow())
                             }
@@ -250,36 +275,39 @@ fun HexBoardGrid(
                                 if (interactive) {
                                     Modifier
                                         .clickable { onCellClick(cell) }
-                                        .pointerInput(cell, units.containsKey(cell)) {
-                                            if (units.containsKey(cell)) {
-                                                detectDragGesturesAfterLongPress(
-                                                    onDragStart = {
+                                        .pointerInput(cell) {
+                                            detectDragGesturesAfterLongPress(
+                                                onDragStart = {
+                                                    if (currentUnits.containsKey(cell)) {
                                                         draggingFrom = cell
                                                         dragOffset = Offset.Zero
                                                         hoverCell = cell
-                                                    },
-                                                    onDrag = { change, dragAmount ->
+                                                    }
+                                                },
+                                                onDrag = { change, dragAmount ->
+                                                    if (draggingFrom != null) {
                                                         change.consume()
                                                         dragOffset += dragAmount
                                                         val currentCenter = cellCenterPx(cell) + dragOffset
                                                         hoverCell = nearestCell(currentCenter)
-                                                    },
-                                                    onDragEnd = {
-                                                        val target = hoverCell
-                                                        if (target != null && target != cell) {
-                                                            onMoveOrSwap(cell, target)
-                                                        }
-                                                        draggingFrom = null
-                                                        hoverCell = null
-                                                        dragOffset = Offset.Zero
-                                                    },
-                                                    onDragCancel = {
-                                                        draggingFrom = null
-                                                        hoverCell = null
-                                                        dragOffset = Offset.Zero
                                                     }
-                                                )
-                                            }
+                                                },
+                                                onDragEnd = {
+                                                    val from = draggingFrom
+                                                    val target = hoverCell
+                                                    if (from != null && target != null && target != from) {
+                                                        onMoveOrSwap(from, target)
+                                                    }
+                                                    draggingFrom = null
+                                                    hoverCell = null
+                                                    dragOffset = Offset.Zero
+                                                },
+                                                onDragCancel = {
+                                                    draggingFrom = null
+                                                    hoverCell = null
+                                                    dragOffset = Offset.Zero
+                                                }
+                                            )
                                         }
                                 } else {
                                     Modifier
@@ -287,6 +315,46 @@ fun HexBoardGrid(
                             ),
                         contentAlignment = Alignment.Center
                     ) {
+                        // Ảnh mặt tướng tràn kín 100% ô lục giác khi ô có tướng
+                        if (unit != null && !isDraggingSource && unit.champion.iconUrl.isNotBlank()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(1.5.dp)
+                                    .clip(HexagonShape)
+                            ) {
+                                AsyncImage(
+                                    model = remember(unit.champion.iconUrl) {
+                                        ImageRequest.Builder(context)
+                                            .data(unit.champion.iconUrl)
+                                            .size(160)
+                                            .build()
+                                    },
+                                    contentDescription = unit.champion.name,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            Brush.verticalGradient(
+                                                colors = listOf(Color(0x22000000), Color(0x11000000), Color(0xCC0D111A))
+                                            )
+                                        )
+                                )
+                            }
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(1.5.dp)
+                                    .clip(HexagonShape)
+                                    .background(fillColor)
+                            )
+                        }
+
+                        // Viền lục giác sắc nét phía trên
                         Canvas(modifier = Modifier.fillMaxSize()) {
                             val cx = size.width / 2f
                             val cy = size.height / 2f
@@ -301,68 +369,72 @@ fun HexBoardGrid(
                                 }
                                 close()
                             }
-                            drawPath(path, color = fillColor)
                             drawPath(
                                 path,
                                 color = borderColor,
-                                style = Stroke(width = if (isSelected || isHovered) 4f else 2f)
+                                style = Stroke(width = if (isSelected || isHovered || unit != null) 5f else 2.2f)
                             )
                         }
 
                         if (unit != null && !isDraggingSource) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center,
+                            Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(2.dp)
+                                    .padding(vertical = 4.dp, horizontal = 3.dp)
                             ) {
-                                // Hiển thị tối đa 3 icon trang bị ở trên đầu tướng
-                                if (unit.itemIds.isNotEmpty()) {
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(1.dp),
-                                        modifier = Modifier.padding(bottom = 1.dp)
-                                    ) {
-                                        unit.itemIds.take(3).forEach { iid ->
-                                            val item = itemMap[iid]
-                                            if (item != null && item.iconUrl.isNotBlank()) {
-                                                AsyncImage(
-                                                    model = item.iconUrl,
-                                                    contentDescription = item.name,
-                                                    contentScale = ContentScale.Crop,
-                                                    modifier = Modifier
-                                                        .size(12.dp)
-                                                        .clip(RoundedCornerShape(2.dp))
-                                                        .background(Color(0xAA000000))
-                                                )
+                                // Cấp sao ở mép trên
+                                Text(
+                                    text = "★".repeat(unit.starLevel),
+                                    fontSize = 8.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (unit.starLevel == 3) TftTeal else TftGold,
+                                    maxLines = 1,
+                                    modifier = Modifier.align(Alignment.TopCenter)
+                                )
+
+                                // Tên tướng & tối đa 3 icon trang bị ở nửa dưới
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier.align(Alignment.BottomCenter)
+                                ) {
+                                    Text(
+                                        text = unit.champion.name,
+                                        fontSize = 8.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier
+                                            .background(Color(0x99000000), RoundedCornerShape(3.dp))
+                                            .padding(horizontal = 3.dp)
+                                    )
+                                    if (unit.itemIds.isNotEmpty()) {
+                                        Row(
+                                            horizontalArrangement = Arrangement.spacedBy(1.5.dp),
+                                            modifier = Modifier.padding(top = 1.5.dp)
+                                        ) {
+                                            unit.itemIds.take(3).forEach { iid ->
+                                                val item = itemMap[iid]
+                                                if (item != null && item.iconUrl.isNotBlank()) {
+                                                    AsyncImage(
+                                                        model = remember(item.iconUrl) {
+                                                            ImageRequest.Builder(context)
+                                                                .data(item.iconUrl)
+                                                                .size(64)
+                                                                .build()
+                                                        },
+                                                        contentDescription = item.name,
+                                                        contentScale = ContentScale.Crop,
+                                                        modifier = Modifier
+                                                            .size(13.dp)
+                                                            .clip(RoundedCornerShape(2.dp))
+                                                            .border(0.7.dp, TftGold, RoundedCornerShape(2.dp))
+                                                    )
+                                                }
                                             }
                                         }
                                     }
                                 }
-                                if (unit.champion.iconUrl.isNotBlank()) {
-                                    AsyncImage(
-                                        model = unit.champion.iconUrl,
-                                        contentDescription = unit.champion.name,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .size(20.dp)
-                                            .clip(CircleShape)
-                                    )
-                                }
-                                Text(
-                                    text = unit.champion.name.take(5),
-                                    fontSize = 8.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Clip
-                                )
-                                Text(
-                                    text = "★".repeat(unit.starLevel),
-                                    fontSize = 6.sp,
-                                    color = TftGold,
-                                    maxLines = 1
-                                )
                             }
                         }
                     }

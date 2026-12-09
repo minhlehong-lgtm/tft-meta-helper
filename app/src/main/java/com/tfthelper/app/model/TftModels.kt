@@ -42,7 +42,8 @@ data class TftItem(
     val bestForTags: List<String> = emptyList(),
     val isEmblem: Boolean = false,
     val emblemTrait: String = "",
-    val iconUrl: String = ""
+    val iconUrl: String = "",
+    val category: String = "CORE"
 )
 
 @Serializable
@@ -53,6 +54,7 @@ data class Champion(
     val traits: List<String>,
     val role: String = "",
     val iconUrl: String = "",
+    val splashUrl: String = "",
     val skillName: String = "",
     val mana: String = "",
     val skillDesc: String = "",

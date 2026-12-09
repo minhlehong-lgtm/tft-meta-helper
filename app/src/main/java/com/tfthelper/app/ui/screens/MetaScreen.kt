@@ -58,12 +58,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.tfthelper.app.model.BoardCell
 import com.tfthelper.app.model.Champion
 import com.tfthelper.app.model.MetaComp
@@ -111,8 +113,8 @@ fun MetaScreen(
         return
     }
 
-    val championMap = state.database.champions.associateBy { it.id }
-    val itemMap = state.database.items.associateBy { it.id }
+    val championMap = remember(state.database.champions) { state.database.champions.associateBy { it.id } }
+    val itemMap = remember(state.database.items) { state.database.items.associateBy { it.id } }
 
     Column(
         modifier = Modifier
@@ -377,6 +379,7 @@ private fun StatColumn(label: String, value: String, valueColor: Color) {
 
 @Composable
 private fun ItemMiniIcon(item: TftItem, size: androidx.compose.ui.unit.Dp) {
+    val context = LocalContext.current
     Surface(
         modifier = Modifier.size(size),
         shape = RoundedCornerShape(2.dp),
@@ -385,7 +388,12 @@ private fun ItemMiniIcon(item: TftItem, size: androidx.compose.ui.unit.Dp) {
     ) {
         if (item.iconUrl.isNotBlank()) {
             AsyncImage(
-                model = item.iconUrl,
+                model = remember(item.iconUrl) {
+                    ImageRequest.Builder(context)
+                        .data(item.iconUrl)
+                        .size(96)
+                        .build()
+                },
                 contentDescription = item.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
@@ -402,8 +410,8 @@ fun MetaCompDetailScreen(
     onBack: () -> Unit,
     onOpenInBuilder: () -> Unit
 ) {
-    val championMap = state.database.champions.associateBy { it.id }
-    val itemMap = state.database.items.associateBy { it.id }
+    val championMap = remember(state.database.champions) { state.database.champions.associateBy { it.id } }
+    val itemMap = remember(state.database.items) { state.database.items.associateBy { it.id } }
     val augmentMap = state.database.augments.associateBy { it.id }
 
     var selectedSubTab by remember { mutableIntStateOf(0) }

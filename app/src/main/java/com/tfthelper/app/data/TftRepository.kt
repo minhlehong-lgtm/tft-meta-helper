@@ -21,7 +21,7 @@ class TftRepository(private val context: Context) {
     companion object {
         private const val REMOTE_META_URL =
             "https://raw.githubusercontent.com/minhlehong-lgtm/tft-meta-helper/main/data/tft_data.json"
-        private const val CURRENT_DATA_VERSION = "set19_opgg_v6"
+        private const val CURRENT_DATA_VERSION = "set19_opgg_v7"
         private val KEY_CACHED_DB = stringPreferencesKey("cached_db_json")
         private val KEY_CACHE_VERSION = stringPreferencesKey("cached_db_version")
         private val KEY_SAVED_COMPS = stringPreferencesKey("saved_comps_json")

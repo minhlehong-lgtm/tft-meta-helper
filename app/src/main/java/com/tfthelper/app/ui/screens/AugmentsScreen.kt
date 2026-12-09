@@ -178,7 +178,7 @@ private fun AugmentComparisonView(
     onOpenSlotPicker: (Int) -> Unit,
     onClearComparison: () -> Unit
 ) {
-    val augMap = state.database.augments.associateBy { it.id }
+    val augMap = remember(state.database.augments) { state.database.augments.associateBy { it.id } }
 
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(10.dp),

@@ -175,6 +175,21 @@ class TftViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
+    fun placeChampionAtCell(cell: BoardCell, champion: Champion) {
+        val updated = _uiState.value.builderUnits.toMutableMap()
+        val existing = updated[cell]
+        updated[cell] = PlacedUnit(
+            cell = cell,
+            champion = champion,
+            itemIds = existing?.itemIds ?: emptyList(),
+            starLevel = existing?.starLevel ?: 2
+        )
+        _uiState.value = _uiState.value.copy(
+            builderUnits = updated,
+            selectedCell = null
+        )
+    }
+
     fun moveOrSwapUnit(from: BoardCell, to: BoardCell) {
         if (from == to) return
         val updated = _uiState.value.builderUnits.toMutableMap()
@@ -188,7 +203,7 @@ class TftViewModel(application: Application) : AndroidViewModel(application) {
         updated[to] = sourceUnit.copy(cell = to)
         _uiState.value = _uiState.value.copy(
             builderUnits = updated,
-            selectedCell = to
+            selectedCell = null
         )
     }
 
