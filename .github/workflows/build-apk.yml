@@ -50,11 +50,21 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      - name: Prepare Release Notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          NOTES_FILE="release-notes/${GITHUB_REF_NAME}.md"
+          if [ -f "$NOTES_FILE" ]; then
+            cp "$NOTES_FILE" release_body.md
+          else
+            echo "Release ${GITHUB_REF_NAME} for TFT Meta Helper." > release_body.md
+          fi
+
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           name: "TFT Meta Helper ${{ github.ref_name }}"
-          generate_release_notes: true
+          body_path: release_body.md
           make_latest: true
           files: "TFT-Meta-Helper-${{ github.ref_name }}.apk"
