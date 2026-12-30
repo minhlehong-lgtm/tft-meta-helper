@@ -1,6 +1,6 @@
 {
   "patch": "Set 19 • Auto Sync",
-  "lastUpdated": "2026-12-29 18:31 UTC",
+  "lastUpdated": "2026-12-30 00:26 UTC",
   "traits": [
     {
       "id": "da_arcanist19",
@@ -189,6 +189,16 @@
       "iconUrl": "https://raw.communitydragon.org/latest/game/tft/plugins/gamefeatures/set_19/content/traits/_traiticons/iconmask/t_traiticon_19_slayer.png"
     },
     {
+      "id": "da_oceansong19",
+      "name": "Beach Pop",
+      "breakpoints": [
+        3,
+        5,
+        7
+      ],
+      "iconUrl": "https://raw.communitydragon.org/latest/game/tft/plugins/gamefeatures/ui_shared/content/textures/icons/set19/t_traiticon_19_beachpop.png"
+    },
+    {
       "id": "da_pentakill19",
       "name": "Pentakill",
       "breakpoints": [
@@ -290,14 +300,6 @@
         1
       ],
       "iconUrl": "https://raw.communitydragon.org/latest/game/tft/plugins/gamefeatures/set_19/content/traits/_traiticons/iconmask/t_traiticon_19_disco.png"
-    },
-    {
-      "id": "da_gwen19_uniquetrait",
-      "name": "Du Dương",
-      "breakpoints": [
-        1
-      ],
-      "iconUrl": "https://raw.communitydragon.org/latest/game/tft/plugins/gamefeatures/set_19/content/traits/_traiticons/iconmask/t_traiticon_19_melodicheart.png"
     }
   ],
   "baseComponents": [
